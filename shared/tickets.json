@@ -1,0 +1,107 @@
+{
+  "1063176115046330368": {
+    "channel": "1063176115046330369",
+    "role": "1293611320075358248",
+    "title": "teszt",
+    "description": "teszt",
+    "button": "teszt",
+    "created": 1773809330038,
+    "counter": 10,
+    "panels": [
+      {
+        "id": 1774173249061,
+        "channel": "1478278883223801947",
+        "title": "🎫 Support Center",
+        "description": "Click the button below to open a support ticket",
+        "button": "Open Ticket",
+        "types": [
+          {
+            "name": "Teszt",
+            "value": "teszt",
+            "role": "1295763427121434636"
+          }
+        ],
+        "created": 1774173249061
+      },
+      {
+        "id": 1774173310814,
+        "channel": "1478278883223801947",
+        "title": "🎫 Support Center",
+        "description": "Click the button below to open a support ticket",
+        "button": "Open Ticket",
+        "types": [
+          {
+            "name": "Teszt",
+            "value": "teszt",
+            "role": "1295780075404394590"
+          }
+        ],
+        "created": 1774173310814
+      },
+      {
+        "id": 1774198079785,
+        "channel": "1295791565469646899",
+        "title": "🎫 Support Center",
+        "description": "Click the button below to open a support ticket",
+        "button": "Open Ticket",
+        "types": [
+          {
+            "name": "teszt",
+            "value": "teszt",
+            "role": "1295780075404394590"
+          }
+        ],
+        "created": 1774198079785
+      },
+      {
+        "id": 1774198260896,
+        "channel": "1478278883223801947",
+        "title": "🎫 Support Center",
+        "description": "Click the button below to open a support ticket",
+        "button": "Open Ticket",
+        "types": [
+          {
+            "name": "teszt",
+            "value": "teszt",
+            "role": "1295780075404394590"
+          }
+        ],
+        "created": 1774198260896
+      }
+    ],
+    "active": [
+      {
+        "channelId": "1484681259073667155",
+        "userId": "249523854861402113",
+        "type": "support",
+        "status": "closed",
+        "claimedBy": "249523854861402113",
+        "created": 1774045996135
+      },
+      {
+        "channelId": "1484685809842917406",
+        "userId": "249523854861402113",
+        "type": "report",
+        "status": "closed",
+        "claimedBy": "249523854861402113",
+        "created": 1774047081054
+      },
+      {
+        "channelId": "1485319176120963152",
+        "userId": "249523854861402113",
+        "type": "teszt",
+        "status": "open",
+        "claimedBy": null,
+        "created": 1774198088259
+      },
+      {
+        "channelId": "1485319912665645067",
+        "userId": "249523854861402113",
+        "type": "teszt",
+        "status": "closed",
+        "claimedBy": null,
+        "created": 1774198263884
+      }
+    ]
+  }
+}

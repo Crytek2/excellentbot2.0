@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<meta charset="UTF-8">
+<title>Ticket System</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+<div class="sidebar">
+<div class="logo">ExcellentBot</div>
+
+<ul>
+<li><a href="/servers">← Back</a></li>
+<li><a id="overview">Overview</a></li>
+<li class="active"><a>Tickets</a></li>
+</ul>
+</div>
+
+<div class="main">
+
+<h1>🎫 Ticket Panel Builder</h1>
+
+<!-- ================= ACTIVE TICKETS ================= -->
+<div class="card" style="max-width:400px; margin-bottom:30px;">
+<h2>📊 Active Tickets</h2>
+
+<div id="ticketList" class="ticket-list">
+<p>Loading...</p>
+</div>
+</div>
+
+<!-- ================= BUILDER + PREVIEW ================= -->
+<div style="display:flex; gap:30px; flex-wrap:wrap;">
+
+<!-- BUILDER -->
+<div class="card ticket-card" style="width:320px;">
+
+<div class="setting">
+<label>Channel</label>
+<select id="channel"></select>
+</div>
+
+<div class="setting">
+<label>Category</label>
+<select id="category"></select>
+</div>
+
+<!-- 🔥 TICKET TYPES SYSTEM -->
+<div class="setting">
+<label>🎫 Ticket Types</label>
+
+<div id="typeContainer"></div>
+
+<button onclick="addType()" style="margin-top:10px;">
+➕ Add Type
+</button>
+</div>
+
+<div class="setting">
+<label>Panel Title</label>
+<input id="title" type="text" value="🎫 Support Center" oninput="updatePreview()">
+</div>
+
+<div class="setting">
+<label>Description</label>
+<textarea id="desc" oninput="updatePreview()">Click the button below to open a support ticket</textarea>
+</div>
+
+<div class="setting">
+<label>Button Text</label>
+<input id="button" value="Open Ticket" oninput="updatePreview()">
+</div>
+
+<div class="save-area">
+<button onclick="sendPanel()">Send Panel</button>
+</div>
+
+</div>
+
+<!-- PREVIEW -->
+<div class="card" style="width:320px;">
+
+<h2>👀 Live Preview</h2>
+
+<div class="preview-box">
+
+<div style="display:flex; gap:12px; align-items:flex-start;">
+
+<div style="
+width:40px;
+height:40px;
+border-radius:50%;
+background:#5865F2;
+display:flex;
+align-items:center;
+justify-content:center;
+font-weight:bold;
+color:white;
+">
+B
+</div>
+
+<div style="flex:1;">
+
+<div style="display:flex; gap:8px; align-items:center;">
+<span style="color:#fff; font-weight:600;">ExcellentBot</span>
+<span style="font-size:12px; color:#aaa;">Today at 12:00</span>
+</div>
+
+<div style="
+background:#2b2d31;
+padding:12px;
+border-radius:8px;
+margin-top:5px;
+">
+
+<h4 id="p_title" style="margin:0; color:#fff;">🎫 Support Center</h4>
+
+<p id="p_desc" style="margin:6px 0; color:#ccc;">
+Click the button below to open a support ticket
+</p>
+
+<button id="p_btn">Open Ticket</button>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+<script>
+
+const serverId = window.location.pathname.split("/").pop()
+document.getElementById("overview").href = `/dashboard/${serverId}`
+
+let rolesData = []
+let types = []
+
+/* ================= CHANNEL + CATEGORY ================= */
+fetch(`/api/channels/${serverId}`)
+.then(res=>res.json())
+.then(channels=>{
+
+const channelSelect = document.getElementById("channel")
+const categorySelect = document.getElementById("category")
+
+channels.forEach(c=>{
+
+const opt = document.createElement("option")
+opt.value = c.id
+opt.text = c.name
+
+if(c.type === 4){
+  categorySelect.appendChild(opt)
+}else{
+  channelSelect.appendChild(opt)
+}
+
+})
+
+})
+
+/* ================= ROLES ================= */
+fetch(`/api/roles/${serverId}`)
+.then(res=>res.json())
+.then(roles=>{
+rolesData = roles
+})
+
+/* ================= TYPE SYSTEM ================= */
+function addType(){
+
+const id = Date.now()
+
+types.push({
+id,
+name: "",
+value: "",
+role: ""
+})
+
+renderTypes()
+}
+
+function updateType(id, key, value){
+
+const t = types.find(x => x.id === id)
+if(!t) return
+
+t[key] = value
+
+if(key === "name"){
+t.value = value.toLowerCase().replace(/\s+/g,"_")
+}
+
+}
+
+function removeType(id){
+types = types.filter(t => t.id !== id)
+renderTypes()
+}
+
+function renderTypes(){
+
+const container = document.getElementById("typeContainer")
+container.innerHTML = ""
+
+types.forEach(t => {
+
+const div = document.createElement("div")
+
+div.style = `
+margin-bottom:12px;
+background:#1e1f22;
+padding:12px;
+border-radius:8px;
+border:1px solid #2f3136;
+`
+
+div.innerHTML = `
+
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+<strong style="color:#fff;">${t.name || "New Type"}</strong>
+<button onclick="removeType(${t.id})" style="background:#ed4245; border:none; padding:4px 8px; border-radius:4px;">✖</button>
+</div>
+
+<input placeholder="Type name (pl: Support)" value="${t.name}" 
+oninput="updateType(${t.id}, 'name', this.value)" 
+style="width:100%; margin-bottom:6px;">
+
+<select onchange="updateType(${t.id}, 'role', this.value)" style="width:100%;">
+<option value="">Select Role</option>
+${rolesData.map(r => `<option value="${r.id}" ${t.role===r.id?"selected":""}>@${r.name}</option>`).join("")}
+</select>
+
+<div style="margin-top:8px;">
+<span style="
+background:#5865F2;
+padding:4px 8px;
+border-radius:12px;
+font-size:12px;
+">
+${t.value || "preview_type"}
+</span>
+</div>
+
+`
+
+container.appendChild(div)
+
+})
+
+}
+
+
+/* ================= PREVIEW ================= */
+function updatePreview(){
+
+const title = document.getElementById("title").value
+const desc = document.getElementById("desc").value
+const btn = document.getElementById("button").value
+
+document.getElementById("p_title").innerText = title
+document.getElementById("p_desc").innerText = desc
+document.getElementById("p_btn").innerText = btn
+
+}
+
+/* ================= ACTIVE TICKETS ================= */
+function loadTickets(){
+
+fetch(`/api/tickets/active/${serverId}`)
+.then(res=>res.json())
+.then(data=>{
+
+const list = document.getElementById("ticketList")
+
+if(!data.length){
+list.innerHTML = "<p>No active tickets</p>"
+return
+}
+
+list.innerHTML = ""
+
+data.forEach(t => {
+
+let statusColor = "#43B581"
+if(t.status === "claimed") statusColor = "#FAA61A"
+if(t.status === "closed") statusColor = "#ED4245"
+
+const div = document.createElement("div")
+
+div.style = `
+background:#2b2d31;
+padding:10px;
+border-radius:6px;
+margin-bottom:8px;
+border-left:4px solid ${statusColor};
+`
+
+div.innerHTML = `
+<div style="display:flex; justify-content:space-between;">
+<strong>${t.name}</strong>
+<span style="color:${statusColor}; font-size:12px;">${t.status.toUpperCase()}</span>
+</div>
+
+<div style="font-size:12px; opacity:0.7;">
+Type: ${t.type}
+</div>
+`
+
+list.appendChild(div)
+
+})
+
+})
+
+}
+
+setInterval(loadTickets, 5000)
+
+/* ================= SEND PANEL ================= */
+function sendPanel(){
+
+if(types.length === 0){
+return showToast("❌ Add at least 1 type")
+}
+
+const data = {
+channel:document.getElementById("channel").value,
+title:document.getElementById("title").value,
+description:document.getElementById("desc").value,
+button:document.getElementById("button").value,
+types: types.map(t => ({
+name: t.name,
+value: t.value,
+role: t.role
+}))
+}
+
+fetch(`/api/tickets/send/${serverId}`,{
+method:"POST",
+headers:{ "Content-Type":"application/json" },
+body:JSON.stringify(data)
+})
+.then(res=>res.json())
+.then(result=>{
+if(result.success){
+showToast("✅ Panel created!")
+}else{
+showToast("❌ Error")
+}
+})
+
+}
+
+/* ================= TOAST ================= */
+function showToast(msg){
+const toast = document.getElementById("toast")
+toast.innerText = msg
+toast.style.opacity = "1"
+setTimeout(()=>{ toast.style.opacity = "0" },2500)
+}
+
+/* INIT */
+updatePreview()
+loadTickets()
+
+</script>
+
+<div id="toast">Saved</div>
+
+</body>
+</html>
+
